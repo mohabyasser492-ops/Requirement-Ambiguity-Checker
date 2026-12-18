@@ -1,5 +1,7 @@
 # Requirements Ambiguity Checker (RAC)
 
+[Open the interactive prototype](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/) · [Watch the captioned demo](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/video.html) · [View the team branches](https://github.com/mohabyasser492-ops/Requirement-Ambiguity-Checker/branches/all)
+
 Alamein International University · CSE251 Software Engineering · Project bonus
 
 RAC helps a team turn vague English requirements into versioned, approved and testable statements. The application pairs a browser interface with a Node.js API and a real SQLite database.
