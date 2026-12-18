@@ -1,5 +1,11 @@
 # Requirements Ambiguity Checker (RAC)
 
+**[Open the working RAC website](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/app/)** · [Run the interactive tour](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/app/demo.html) · [Code guide](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/app/guide.html)
+
+The hosted app runs the shared review API in a Web Worker and stores a SQLite database in this browser using sql.js and IndexedDB. Sign out to switch roles within the same workspace. Use sample data only. The separate prototype uses local storage. The captioned video records the Node.js server edition with a real SQLite file.
+
+To reproduce the static build, run `npm install --ignore-scripts --no-save sql.js@1.13.0` and `node build-pages.mjs`. The output is in `docs/app/`. The local server below requires no npm install.
+
 [Open the interactive prototype](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/) · [Watch the captioned demo](https://mohabyasser492-ops.github.io/Requirement-Ambiguity-Checker/video.html) · [View the team branches](https://github.com/mohabyasser492-ops/Requirement-Ambiguity-Checker/branches/all)
 
 Alamein International University · CSE251 Software Engineering · Project bonus
