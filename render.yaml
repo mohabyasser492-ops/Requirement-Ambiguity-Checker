@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: rac-cse251
+    runtime: node
+    plan: free
+    buildCommand: node build.js
+    startCommand: node server.js
+    healthCheckPath: /
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: HOST
+        value: "0.0.0.0"
+
