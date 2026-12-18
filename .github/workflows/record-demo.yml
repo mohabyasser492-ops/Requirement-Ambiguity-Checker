@@ -1,0 +1,105 @@
+name: Record the six-role SQLite walkthrough
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/record-demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check the project and prepare the isolated video build
+        run: |
+          node --test tests/*.test.js
+          command -v google-chrome
+          if ! command -v ffmpeg || ! command -v xvfb-run; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg xvfb xauth
+          fi
+          # Changes below exist only in the temporary recording build.
+          node --input-type=module <<'JS'
+          import {readFileSync as read,writeFileSync as write} from 'node:fs'
+          const demo = read('public/demo.js','utf8')
+            .replace("document.querySelector('#start').onclick", "setTimeout(()=>start(false),2200);document.querySelector('#start').onclick")
+            .replace('await drawScene(scene)', "await drawScene(scene);await fetch('/film-frame')")
+            .replace("panel.querySelector('strong').textContent='Walkthrough complete'", "await fetch('/film-end');panel.querySelector('strong').textContent='Walkthrough complete'")
+          write('public/demo.js',demo)
+          const server = read('server.js','utf8').replace('const url=new URL(req.url',
+            "if(req.url==='/film-frame'||req.url==='/film-end'){console.log(req.url);res.end('ok');return} const url=new URL(req.url")
+          write('server.js',server)
+          JS
+          node --check public/demo.js
+          node --check server.js
+      - name: Capture the app with a fresh SQLite database on a private virtual display
+        run: |
+          node server.js >film.log 2>&1 &
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/demo >/dev/null
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e <<'FILM'
+          google-chrome --user-data-dir="$RUNNER_TEMP/rac-video" --no-first-run --no-default-browser-check --kiosk --window-position=0,0 --window-size=1600,1000 --app=http://127.0.0.1:4173/demo >chrome.log 2>&1 &
+          for i in {1..45}; do
+            if grep -q '^/film-frame' film.log; then break; fi
+            sleep 1
+          done
+          if ! grep -q '^/film-frame' film.log; then tail -12 chrome.log; cat film.log; exit 1; fi
+          ffmpeg -nostdin -loglevel error -f x11grab -draw_mouse 0 -framerate 8 -video_size 1600x1000 -i "$DISPLAY" -an -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -movflags +faststart -t 320 RAC_Live.mp4 &
+          encoder=$!
+          for i in {1..160}; do
+            if grep -q '^/film-end' film.log; then break; fi
+            sleep 2
+          done
+          sleep 2
+          kill -INT "$encoder" || true
+          wait "$encoder" || true
+          FILM
+          grep -q '^/film-end' film.log
+          test "$(grep -c '^/film-frame' film.log)" -eq 40
+          node --input-type=module <<'JS'
+          import {DatabaseSync} from 'node:sqlite'
+          import assert from 'node:assert/strict'
+          const sql=new DatabaseSync('data/rac.sqlite',{readOnly:true})
+          const rows=sql.prepare('select requirement,version,status from requirements order by requirement').all()
+          console.table(rows)
+          assert.equal(rows.length,8)
+          assert.equal(rows[6].status,'Approved')
+          assert.equal(rows[6].version,2)
+          JS
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames RAC_Live.mp4
+          ffmpeg -loglevel error -i RAC_Live.mp4 -f null -
+          test "$(stat -c%s RAC_Live.mp4)" -gt 400000
+          test "$(stat -c%s RAC_Live.mp4)" -lt 90000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAC-live-video
+          path: RAC_Live.mp4
+          retention-days: 2
+  publish:
+    needs: render
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: RAC-live-video
+          path: docs
+      - name: Add the verified recording to the public video files
+        run: |
+          git config user.name 'RAC Project Builder'
+          git config user.email 'project-builder@example.invalid'
+          git add docs/RAC_Live.mp4
+          git commit -m 'Record live application walkthrough with six demo accounts and SQLite verification'
+          git push origin HEAD:main
