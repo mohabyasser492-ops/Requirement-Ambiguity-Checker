@@ -1,0 +1,55 @@
+name: Build the RAC SQLite web edition
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-web-edition.yml', 'build-pages.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test the Node API and verify SQLite queries in WebAssembly
+        run: |
+          node --test tests/*.test.js
+          npm install --ignore-scripts --no-save --no-audit --no-fund sql.js@1.13.0
+          node build-pages.mjs
+          for src in docs/app/*.js; do node --check "$src"; done
+          test -s docs/app/sql-wasm.wasm
+          test -s docs/app/index.html
+          test -s docs/app/worker.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sqlite-edition
+          path: docs/app/
+          retention-days: 2
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: sqlite-edition
+          path: docs/app
+      - name: Publish the runnable web app under docs/app
+        run: |
+          git config user.name 'RAC Project Builder'
+          git config user.email 'project-builder@example.invalid'
+          git add docs/app
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Build the SQLite website with its own persistent browser workspace'
+          git push origin HEAD:main
