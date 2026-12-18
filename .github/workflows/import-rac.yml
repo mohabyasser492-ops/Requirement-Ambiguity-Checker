@@ -1,0 +1,53 @@
+name: Import verified RAC project
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-rac.yml']
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: github.event.before == 'a26d047cee024de03424e41a8d3a51518cd15f08'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the original archive and all six team references
+        run: |
+          echo '8b0c5e6256b9ed66a56bb3cadc959f83775381f5fd229f5a6ee6a9014812838d  RAC.bundle' | sha256sum -c -
+          git bundle verify RAC.bundle
+          git fetch ./RAC.bundle 'refs/heads/*:refs/remotes/seed/*'
+          test "$(git rev-parse refs/remotes/seed/main)" = 4b24e71a8e6c80d2215d48d2088a96e3c04953c3
+          test "$(git for-each-ref --format='%(refname)' refs/remotes/seed/team/ | wc -l)" -eq 6
+      - name: Join the two histories and test the application
+        run: |
+          git config user.name 'RAC Project Builder'
+          git config user.email 'project-builder@example.invalid'
+          git merge --no-commit --allow-unrelated-histories refs/remotes/seed/main
+          node --test tests/*.test.js
+          node build.js
+      - name: Package the standalone prototype and captioned video for Pages
+        run: |
+          mkdir -p docs
+          touch docs/.nojekyll
+          cp dist/RAC_Prototype.html docs/index.html
+          cp public/RAC_Demo.webm public/styles.css docs/
+          cat > docs/video.html <<'HTML'
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>RAC demonstration · CSE251</title><link rel="stylesheet" href="styles.css"></head>
+          <body><main class="stack" style="width:min(1180px,94%);margin:3vh auto">
+          <div class="between"><a href="./">Open prototype</a><a href="https://github.com/mohabyasser492-ops/Requirement-Ambiguity-Checker">Source on GitHub</a></div>
+          <h1>Requirements Ambiguity Checker</h1><p>Six roles · 4 min 20 sec · Captioned walkthrough</p>
+          <video controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border-radius:14px;background:#112944" src="RAC_Demo.webm"></video>
+          <p>Rendered from a test run with a simplified layout. The full application includes a live walkthrough with a separate SQLite workspace.</p>
+          <a href="RAC_Demo.webm" download>Download the video</a></main></body></html>
+          HTML
+          git add docs
+          git commit -m 'Restore RAC application, test suite and six team histories with static demo pages'
+          git push --atomic origin HEAD:refs/heads/main 'refs/remotes/seed/team/*:refs/heads/team/*'
