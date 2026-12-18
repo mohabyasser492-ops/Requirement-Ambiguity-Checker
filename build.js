@@ -1,5 +1,5 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
-const text=path=>read(path,'utf8')
+const text=path=>read(path,'utf8').replace(/\r\n?/g,'\n')
 const domain=text('src/domain.js').replace(/^export /gm,'')
 const client=text('public/app.js').replace(/^import .*\n/,'').replace(/^const offline=.*$/m,'const offline=true').replace(/if\(location.pathname==='\/demo'\)\{\s*import\('\/demo.js'\)[\s\S]*$/,"run('state')")
 function embed(name,path){
