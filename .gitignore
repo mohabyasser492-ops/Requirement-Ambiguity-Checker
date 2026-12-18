@@ -1,0 +1,8 @@
+data/
+dist/
+.env
+.openai/
+node_modules/
+*.sqlite*
+*.tar
+

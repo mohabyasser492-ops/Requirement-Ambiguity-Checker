@@ -1,0 +1,5 @@
+The portal shall load reports quickly.
+The search page shall display 20 results per page.
+The login screen should be easy to use.
+The dashboard shall display several charts.
+

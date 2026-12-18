@@ -1,0 +1,58 @@
+RAC  |  CSE251 project bonus
+
+1. EXTRACT THE ZIP FIRST
+
+Use Extract All on Windows. Install Node.js 24 or later from https://nodejs.org/
+if it is missing. Double-click Start_RAC.cmd and keep the terminal open.
+The app opens at http://127.0.0.1:4173/ and uses a real SQLite database.
+
+Choose Analyst first. For a guided run, open http://127.0.0.1:4173/demo.
+The prototype works at http://127.0.0.1:4173/prototype.
+Read README.md for the six accounts, workflow, tests and implementation notes.
+
+2. REVIEW THE DEMO
+
+The included captioned video uses a simplified rendering of a real test run.
+View it at http://127.0.0.1:4173/video. For live browser evidence, open
+http://127.0.0.1:4173/demo in a desktop browser. Choose Record this tab and
+share only the RAC tab. Keep it visible until the WebM saves. No audio is used.
+The tour demonstrates six logins, a new review, QA approval, a blocked export,
+trace links, downloaded data, administration, backend code and a live SQL change.
+
+3. PUBLISH THE FOUR LINKS
+
+Install Git for Windows from https://git-scm.com/download/win if necessary.
+GitHub CLI is optional. The publishing tool works with the browser as well.
+
+Double-click Publish_RAC.cmd in this folder. The tool checks the bundled
+Git history, restores six team branches plus main, and runs the tests.
+Press Enter for a new repository. Sign in directly on GitHub. If asked, create
+an empty PUBLIC repository named RAC-CSE251 with no initial files.
+Copy its URL into the window. Git may ask you to sign in with your browser.
+
+After the upload, Render opens. Sign in to Render, connect the repository
+if needed, review the free Blueprint and approve deployment. When it is live,
+copy the root https://...onrender.com address into the same window.
+The tool checks public HTTP access and writes a Submission_links file next
+to this guide. Test all four links in a private window before submission.
+
+The four submission destinations are the video at /video, the public GitHub
+repository, the deployed website at / and the clickable prototype at /prototype.
+Do not submit local addresses. Render free disk data resets on spin-down,
+redeployment or restart. The seeded review is recreated automatically.
+
+The publisher uses the original RAC.bundle snapshot. Changes you later make
+in the extracted folder stay local. For additional commits, clone the new
+GitHub repository and push reviewed changes using each member's own account.
+The generated starter commits do not establish individual participation.
+To use a new live recording, replace public/RAC_Demo.webm in your clone,
+adjust public/video.html to describe it, commit, push and redeploy.
+
+To restore history manually, run the following in this folder.
+
+git clone -b main RAC.bundle RAC-history
+git -C RAC-history branch -a
+
+The complete Git history is in RAC.bundle. The simple source files in this
+folder can also run independently. The website requires no paid API keys.
+
