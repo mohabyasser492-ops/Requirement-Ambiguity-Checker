@@ -1,9 +1,45 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RAC demonstration · CSE251</title><link rel="stylesheet" href="styles.css"></head>
-<body><main class="stack" style="width:min(1180px,94%);margin:3vh auto">
-<div class="between"><a href="./">Open prototype</a><a href="https://github.com/mohabyasser492-ops/Requirement-Ambiguity-Checker">Source on GitHub</a></div>
-<h1>Requirements Ambiguity Checker</h1><p>Six roles · 4 min 20 sec · Captioned walkthrough</p>
-<video controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border-radius:14px;background:#112944" src="RAC_Demo.webm"></video>
-<p>Rendered from a test run with a simplified layout. The full application includes a live walkthrough with a separate SQLite workspace.</p>
-<a href="RAC_Demo.webm" download>Download the video</a></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RAC live demonstration · CSE251</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main {width:min(1380px,94%);margin:3vh auto 7vh}
+    .film {display:grid;grid-template-columns:minmax(0,1fr) 256px;align-items:start;gap:24px}
+    video {width:100%;aspect-ratio:8/5;background:#112944;border-radius:14px}
+    .chapters {display:grid;gap:7px}
+    .chapters button{justify-content:flex-start;gap:16px;font-size:15px}
+    .chapters b {color:#00766d;font-variant-numeric:tabular-nums}
+    .chapters [aria-current=true]{background:#e4f5f0;border-color:#00766d}
+    @media(max-width:880px){.film{display:flex;flex-direction:column}.chapters{width:100%;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+  </style>
+</head>
+<body><main class="stack">
+  <div class="between"><div class="kicker">CSE251 · Software engineering</div>
+    <nav class="flex"><a href="app/">Working app</a><a href="./">Prototype</a><a href="https://github.com/mohabyasser492-ops/Requirement-Ambiguity-Checker">GitHub</a></nav></div>
+  <h1>Requirements Ambiguity Checker</h1>
+  <p>Live application recording · Six accounts · 3 min 53 sec · On-screen explanations without audio</p>
+  <div class="film"><video id="tour" preload="metadata" controls playsinline src="RAC_Live.mp4">Download the MP4 to view the demonstration.</video>
+    <nav class="chapters" aria-label="Video chapters">
+      <button data-sec="0"><b>0:00</b>Analyst</button>
+      <button data-sec="54"><b>0:54</b>Stakeholder</button>
+      <button data-sec="81"><b>1:21</b>QA</button>
+      <button data-sec="111"><b>1:51</b>Developer</button>
+      <button data-sec="126"><b>2:06</b>Project manager</button>
+      <button data-sec="159"><b>2:39</b>Administrator</button>
+      <button data-sec="186"><b>3:06</b>Live SQL change</button>
+      <button data-sec="210"><b>3:30</b>Backend code</button>
+    </nav>
+  </div>
+  <div class="flex"><a href="RAC_Live.mp4" download>Download MP4</a><a href="app/demo.html">Run the interactive tour</a><a href="app/guide.html">Read the code guide</a></div>
+  <p>The recording runs the Node.js application against a fresh SQLite database. The web edition stores its own SQLite database in your browser. Both editions use the same review workflow.</p>
+  <a class="small" href="RAC_Demo.webm">Alternative WebM walkthrough with a simplified layout</a>
+</main>
+<script>
+  const movie=document.querySelector('#tour'), chapters=[...document.querySelectorAll('[data-sec]')]
+  for (const button of chapters) button.onclick=()=>{movie.currentTime=Number(button.dataset.sec);movie.play().catch(()=>{})}
+  movie.ontimeupdate=()=>{const current=chapters.filter(b=>Number(b.dataset.sec)<=movie.currentTime).at(-1);for(const b of chapters)b.setAttribute('aria-current',String(b===current))}
+</script>
+</body>
+</html>
